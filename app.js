@@ -628,11 +628,11 @@
           "<!DOCTYPE html><html><head><meta charset='UTF-8'><title>" +
           escapeHtml(names()) +
           "</title><style>html,body{margin:0;height:100%;background:#07151c}body{display:grid;place-items:center}canvas{border-radius:12px;box-shadow:0 20px 50px #000}</style></head><body><canvas id='rink' width='560' height='380' tabindex='0'></canvas><script>\n" +
-          parts[0] +
+          asScriptSource(parts[0]) +
           "\n" +
-          parts[1] +
+          asScriptSource(parts[1]) +
           "\n;new GameEngine(document.getElementById('rink')).run(" +
-          JSON.stringify(els.code.value) +
+          jsonForScript(els.code.value) +
           ");\n</script></body></html>";
         var blob = new Blob([packed], { type: "text/html" });
         var a = document.createElement("a");
@@ -650,6 +650,19 @@
     return String(s).replace(/[&<>"']/g, function (ch) {
       return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch];
     });
+  }
+
+  function jsonForScript(value) {
+    return JSON.stringify(value)
+      .replace(/</g, "\\u003c")
+      .replace(/>/g, "\\u003e")
+      .replace(/&/g, "\\u0026")
+      .replace(/\u2028/g, "\\u2028")
+      .replace(/\u2029/g, "\\u2029");
+  }
+
+  function asScriptSource(js) {
+    return String(js).replace(/<\/(script)/gi, "<\\/$1");
   }
 
   if (state.name1) els.name1.value = state.name1;
